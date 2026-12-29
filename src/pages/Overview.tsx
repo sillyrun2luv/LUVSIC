@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import type { OverviewSubTab } from "@/store/useUIStore";
 import { Plus, Sparkles, TrendingUp } from "lucide-react";
 import { useRecordStore } from "@/store/useRecordStore";
 import { useUIStore } from "@/store/useUIStore";
@@ -18,16 +19,15 @@ import SubTabs from "@/components/SubTabs";
 import Calendar from "@/pages/Calendar";
 import Insights from "@/pages/Insights";
 
-type SubTab = "home" | "calendar" | "insights";
-
 export default function Overview() {
-  const [subTab, setSubTab] = useState<SubTab>("home");
+  const subTab = useUIStore((s) => s.overviewSubTab);
+  const setSubTab = useUIStore((s) => s.setOverviewSubTab);
 
   return (
     <div className="animate-fadeIn">
       <SubTabs
         value={subTab}
-        onChange={(k) => setSubTab(k as SubTab)}
+        onChange={(k) => setSubTab(k as OverviewSubTab)}
         tabs={[
           { key: "home", label: t('overview.title') },
           { key: "calendar", label: t('calendar.title') },

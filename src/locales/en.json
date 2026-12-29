@@ -303,7 +303,15 @@
     "notesTitle": "Words You Left Behind",
     "notesCount": "{0} notes",
     "notesEmpty": "No reflections written this year.",
-    "notesMore": "Show more"
+    "notesMore": "Show more",
+    "guideEyebrow": "NEW",
+    "guideTitle": "Discover your Year in Review",
+    "guideDesc": "Under Overview → Insights, look back at your yearly count, rhythm, monthly breakdown, and the reflections you wrote.",
+    "guidePath": "The entry is at the top of the Insights tab",
+    "guideGo": "Take me there",
+    "guideLater": "Got it",
+    "newBadge": "NEW",
+    "celebrateTip": "Tap here for your Year in Review"
   },
   "insights": {
     "title": "Insights",

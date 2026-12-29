@@ -311,7 +311,15 @@
     "notesTitle": "这一年写下的话",
     "notesCount": "共 {0} 条",
     "notesEmpty": "这一年还没有写下感想。",
-    "notesMore": "换一批"
+    "notesMore": "换一批",
+    "guideEyebrow": "新发现",
+    "guideTitle": "发现你的年度总结",
+    "guideDesc": "在「概览 → 洞察」里，可以回看这一年的次数、节奏、每月分布，还有你写下的感想。",
+    "guidePath": "入口就在「洞察」页最上方",
+    "guideGo": "带我去看看",
+    "guideLater": "知道了",
+    "newBadge": "新",
+    "celebrateTip": "点这里，开启你的年度总结"
   },
   "insights": {
     "title": "洞察",

@@ -22,6 +22,7 @@ import {
 import { toast } from "@/store/useToastStore";
 import { cn } from "@/lib/utils";
 import { t } from "@/store/useI18nStore";
+import { useUIStore } from "@/store/useUIStore";
 
 const STYLES: Record<
   AnnouncementType,
@@ -34,7 +35,8 @@ const STYLES: Record<
 
 export default function AnnouncementSheet() {
   const mode = useAnnouncementStore((s) => s.sheetMode);
-  if (mode === "none") return null;
+  const yearOverlayActive = useUIStore((s) => s.yearOverlayActive);
+  if (mode === "none" || yearOverlayActive) return null;
   return (
     <SheetShell>
       {mode === "single" && <SingleView />}

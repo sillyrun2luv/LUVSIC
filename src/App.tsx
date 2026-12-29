@@ -3,6 +3,7 @@ import { useUIStore } from "@/store/useUIStore";
 import { useThemeStore, applyTheme } from "@/store/useThemeStore";
 import { useAuthStore } from "@/store/useAuthStore";
 import { useProfileStore } from "@/store/useProfileStore";
+import { useRecordStore } from "@/store/useRecordStore";
 import { initAuth } from "@/store/useAuthStore";
 import { useFriendStore } from "@/store/useFriendStore";
 import { t } from "@/store/useI18nStore";
@@ -26,6 +27,8 @@ import TimerStopSheet from "@/components/TimerStopSheet";
 import PWAUpdatePrompt from "@/components/PWAUpdatePrompt";
 import AuthCallbackOverlay from "@/components/AuthCallbackOverlay";
 import AnnouncementSheet from "@/components/AnnouncementSheet";
+import YearGuide, { hasSeenYearGuide, markYearGuideSeen } from "@/components/YearGuide";
+import YearCelebration from "@/components/YearCelebration";
 import { useAnnouncementStore } from "@/store/useAnnouncementStore";
 import { useNotification } from "@/hooks/useNotification";
 import { startAutoSync } from "@/lib/autoSync";
@@ -42,12 +45,64 @@ export default function App() {
   const profileSetupDismissedFor = useProfileStore((s) => s.profileSetupDismissedFor);
   const openProfileSetup = useUIStore((s) => s.openProfileSetup);
   const [showSplash, setShowSplash] = useState(true);
+  const [showYearGuide, setShowYearGuide] = useState(false);
+  const [celebrationToken, setCelebrationToken] = useState(0);
   const fetchAnnouncement = useAnnouncementStore((s) => s.fetchActive);
+  const announcementMode = useAnnouncementStore((s) => s.sheetMode);
+  const lock = useRecordStore((s) => s.settings.lock);
+  const profileSetupOpen = useUIStore((s) => s.profileSetupOpen);
+  const authOpen = useUIStore((s) => s.authOpen);
+  const settingsOpen = useUIStore((s) => s.settingsOpen);
+  const showTimerStart = useUIStore((s) => s.showTimerStart);
+  const showTimerStop = useUIStore((s) => s.showTimerStop);
+  const lockVerified = useUIStore((s) => s.lockVerified);
+  const authCallback = useUIStore((s) => s.authCallback);
+  const goToYearEntry = useUIStore((s) => s.goToYearEntry);
+  const setYearOverlayActive = useUIStore((s) => s.setYearOverlayActive);
   useNotification();
 
   useEffect(() => {
-    if (!showSplash) fetchAnnouncement();
+    setYearOverlayActive(showYearGuide || celebrationToken > 0);
+  }, [showYearGuide, celebrationToken, setYearOverlayActive]);
+
+  useEffect(() => {
+    if (showSplash) return;
+    // 公告后台拉取，不阻塞首次引导；若公告先到则由下面的避让逻辑处理
+    void fetchAnnouncement();
   }, [showSplash, fetchAnnouncement]);
+
+  // 首次打开 App 的年度总结入口引导：开屏结束即弹，不等公告网络请求
+  useEffect(() => {
+    if (showSplash || showYearGuide || hasSeenYearGuide()) return;
+    const locked = lock.enabled && !!lock.passwordHash && !lockVerified;
+    if (
+      announcementMode !== "none" ||
+      authOpen ||
+      profileSetupOpen ||
+      settingsOpen ||
+      showTimerStart ||
+      showTimerStop ||
+      authCallback ||
+      locked
+    ) {
+      return;
+    }
+    const timer = setTimeout(() => setShowYearGuide(true), 180);
+    return () => clearTimeout(timer);
+  }, [
+    showSplash,
+    showYearGuide,
+    announcementMode,
+    authOpen,
+    profileSetupOpen,
+    settingsOpen,
+    showTimerStart,
+    showTimerStop,
+    authCallback,
+    lock.enabled,
+    lock.passwordHash,
+    lockVerified,
+  ]);
 
   useEffect(() => {
     applyTheme(themeId, customColor);
@@ -109,6 +164,20 @@ export default function App() {
       <Toaster />
       <AuthCallbackOverlay />
       <AnnouncementSheet />
+      <YearGuide
+        open={showYearGuide}
+        onClose={() => {
+          markYearGuideSeen();
+          setShowYearGuide(false);
+        }}
+        onGo={() => {
+          markYearGuideSeen();
+          setShowYearGuide(false);
+          goToYearEntry();
+          setCelebrationToken(Date.now());
+        }}
+      />
+      <YearCelebration token={celebrationToken} onDone={() => setCelebrationToken(0)} />
     </div>
   );
 }

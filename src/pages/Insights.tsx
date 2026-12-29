@@ -1,6 +1,9 @@
-import { useMemo, useState } from "react";
-import { CalendarRange } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { CalendarRange, Sparkles } from "lucide-react";
 import { useRecordStore } from "@/store/useRecordStore";
+import { useUIStore } from "@/store/useUIStore";
+import { cn } from "@/lib/utils";
+import { hasOpenedYearSummary, markYearSummaryOpened } from "@/components/YearGuide";
 import {
   dailyStats,
   hourlyDistribution,
@@ -23,11 +26,65 @@ import ConfirmDialog from "@/components/ConfirmDialog";
 import ReminderSettings from "@/components/ReminderSettings";
 import YearSummary from "@/components/YearSummary";
 
+/** 年度总结入口卡片（空态与正常态共用，引导跳转后短暂高亮） */
+function YearEntryCard({
+  highlight,
+  onOpen,
+}: {
+  highlight: boolean;
+  onOpen: () => void;
+}) {
+  const [isNew, setIsNew] = useState(() => !hasOpenedYearSummary());
+  return (
+    <button
+      onClick={() => {
+        setIsNew(false);
+        markYearSummaryOpened();
+        onOpen();
+      }}
+      className={cn(
+        "group relative flex w-full items-center justify-between rounded-2xl border border-amber/30 bg-amber/[0.07] p-5 text-left transition-all hover:border-amber/60 hover:bg-amber/[0.12] hover:shadow-glow",
+        highlight && "animate-pulse border-amber ring-2 ring-amber/60 shadow-glow",
+      )}
+    >
+      {isNew && (
+        <span className="absolute -right-1.5 -top-2 inline-flex items-center gap-0.5 rounded-full bg-amber px-2 py-0.5 text-[10px] font-semibold text-ink-950 shadow-glow">
+          <Sparkles size={10} />
+          {t("year.newBadge")}
+        </span>
+      )}
+      <div>
+        <div className="font-display text-xl text-cream">{t("year.entry")}</div>
+        <div className="text-xs text-muted">{t("year.entryHint", new Date().getFullYear())}</div>
+      </div>
+      <span
+        data-year-entry-icon
+        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-amber text-ink-950 shadow-glow transition-transform group-hover:scale-105"
+      >
+        <CalendarRange size={20} strokeWidth={2.2} />
+      </span>
+    </button>
+  );
+}
+
 export default function Insights() {
   const records = useRecordStore((s) => s.records);
   const clearAll = useRecordStore((s) => s.clearAll);
+  const yearEntryHighlight = useUIStore((s) => s.yearEntryHighlight);
+  const clearYearEntryHighlight = useUIStore((s) => s.clearYearEntryHighlight);
   const [confirmClear, setConfirmClear] = useState(false);
   const [showYear, setShowYear] = useState(false);
+
+  useEffect(() => {
+    if (!yearEntryHighlight) return;
+    const timer = setTimeout(clearYearEntryHighlight, 6000);
+    return () => clearTimeout(timer);
+  }, [yearEntryHighlight, clearYearEntryHighlight]);
+
+  const openYear = () => {
+    clearYearEntryHighlight();
+    setShowYear(true);
+  };
 
   const now = useMemo(() => new Date(), []);
   const totals = useMemo(() => totalStats(records), [records]);
@@ -50,6 +107,9 @@ export default function Insights() {
             {t('insights.seeRhythm').slice(0, 2)}<em className="not-italic text-amber-glow">{t('insights.seeRhythm').slice(2)}</em>
           </h1>
         </header>
+        <div className="mb-6">
+          <YearEntryCard highlight={!!yearEntryHighlight} onOpen={openYear} />
+        </div>
         <div className="surface mb-4 flex flex-col items-center gap-3 p-12 text-center">
           <ScoreRing score={0} />
           <p className="max-w-xs text-sm text-muted">
@@ -75,18 +135,7 @@ export default function Insights() {
       </header>
 
       {/* 年度总结入口 */}
-      <button
-        onClick={() => setShowYear(true)}
-        className="group flex w-full items-center justify-between rounded-2xl border border-amber/30 bg-amber/[0.07] p-5 text-left transition-all hover:border-amber/60 hover:bg-amber/[0.12] hover:shadow-glow"
-      >
-        <div>
-          <div className="font-display text-xl text-cream">{t("year.entry")}</div>
-          <div className="text-xs text-muted">{t("year.entryHint", new Date().getFullYear())}</div>
-        </div>
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-amber text-ink-950 shadow-glow transition-transform group-hover:scale-105">
-          <CalendarRange size={20} strokeWidth={2.2} />
-        </span>
-      </button>
+      <YearEntryCard highlight={!!yearEntryHighlight} onOpen={openYear} />
 
       {/* 总览 */}
       <section className="grid grid-cols-2 gap-3">

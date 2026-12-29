@@ -71,8 +71,15 @@ export function getLastTimerSelection(): { forms: string[]; tools: string[] } {
   return { forms: [], tools: [] };
 }
 
+export type OverviewSubTab = "home" | "calendar" | "insights";
+
 interface UIState {
   view: ViewKey;
+  overviewSubTab: OverviewSubTab;
+  /** 首次引导指向年度总结入口时的高亮时间戳（0 表示不高亮） */
+  yearEntryHighlight: number;
+  /** 年度引导/庆祝层正在展示：公告等弹层需让位，避免遮挡箭头目标 */
+  yearOverlayActive: boolean;
   editingId: string | null;
   timer: TimerState;
 
@@ -118,6 +125,11 @@ interface UIState {
   };
 
   setView: (v: ViewKey) => void;
+  setOverviewSubTab: (tab: OverviewSubTab) => void;
+  /** 跳到「概览 → 洞察」并高亮年度总结入口 */
+  goToYearEntry: () => void;
+  clearYearEntryHighlight: () => void;
+  setYearOverlayActive: (v: boolean) => void;
   goRecord: (editingId?: string | null) => void;
 
   openSidebar: () => void;
@@ -157,6 +169,9 @@ interface UIState {
 
 export const useUIStore = create<UIState>((set) => ({
   view: "overview",
+  overviewSubTab: "home",
+  yearEntryHighlight: 0,
+  yearOverlayActive: false,
   editingId: null,
   timer: hydrateTimer(),
 
@@ -181,6 +196,22 @@ export const useUIStore = create<UIState>((set) => ({
   authCallback: null,
 
   setView: (v) => set({ view: v, editingId: null }),
+  setOverviewSubTab: (tab) => set({ overviewSubTab: tab }),
+  goToYearEntry: () => {
+    try {
+      window.scrollTo({ top: 0, behavior: "auto" });
+    } catch {
+      /* ignore */
+    }
+    set({
+      view: "overview",
+      overviewSubTab: "insights",
+      yearEntryHighlight: Date.now(),
+      editingId: null,
+    });
+  },
+  clearYearEntryHighlight: () => set({ yearEntryHighlight: 0 }),
+  setYearOverlayActive: (v) => set({ yearOverlayActive: v }),
   goRecord: (editingId = null) => set({ view: "record", editingId }),
 
   openSidebar: () => set({ sidebarOpen: true }),

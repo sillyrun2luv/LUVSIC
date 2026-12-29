@@ -61,7 +61,7 @@ export default defineConfig({
       },
       workbox: {
         // 预缓存所有静态资源，离线也能用
-        globPatterns: ['**/*.{js,css,html,svg,png,ico,woff,woff2,ttf}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,ico,woff,woff2,ttf,mp3}'],
         // Google 字体缓存策略
         runtimeCaching: [
           {
