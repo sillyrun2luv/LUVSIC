@@ -9,6 +9,7 @@ import {
   CheckCircle2,
   ArrowLeft,
   Inbox,
+  KeyRound,
   RefreshCw,
   Loader2,
   ShieldCheck,
@@ -43,6 +44,7 @@ export default function AuthSheet() {
   const [mode, setMode] = useState<Mode>("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [inviteCode, setInviteCode] = useState("");
   const [resendCountdown, setResendCountdown] = useState(0);
 
   // 60 秒倒计时
@@ -56,6 +58,7 @@ export default function AuthSheet() {
     if (!open) {
       setEmail("");
       setPassword("");
+      setInviteCode("");
       clearError();
       setResendCountdown(0);
     }
@@ -79,7 +82,7 @@ export default function AuthSheet() {
     }
     const ok = mode === "login"
       ? await signIn(email.trim(), password)
-      : await signUp(email.trim(), password);
+      : await signUp(email.trim(), password, inviteCode.trim());
     const currentUser = useAuthStore.getState().user;
     const pending = useAuthStore.getState().pendingEmailVerification;
     if (pending) {
@@ -301,6 +304,20 @@ export default function AuthSheet() {
                   className="w-full rounded-lg border border-line bg-ink-800 py-2.5 pl-9 pr-3 text-sm text-cream outline-none focus:border-amber/50"
                 />
               </div>
+              {mode === "signup" && (
+                <div className="relative">
+                  <KeyRound size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted/70" />
+                  <input
+                    type="text"
+                    value={inviteCode}
+                    onChange={(e) => setInviteCode(e.target.value.toUpperCase())}
+                    placeholder={t("auth.inviteCode")}
+                    autoCapitalize="characters"
+                    autoComplete="off"
+                    className="w-full rounded-lg border border-line bg-ink-800 py-2.5 pl-9 pr-3 text-sm tracking-wider text-cream outline-none focus:border-amber/50"
+                  />
+                </div>
+              )}
 
               {error && (
                 <p className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-200">

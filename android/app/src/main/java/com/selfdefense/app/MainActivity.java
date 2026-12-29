@@ -22,6 +22,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(FileSavePlugin.class);
         registerPlugin(BackgroundKeepAlivePlugin.class);
         registerPlugin(FloatingTimerPlugin.class);
+        registerPlugin(ApkUpdatePlugin.class);
         super.onCreate(savedInstanceState);
         applySavedIcon();
         // 冷启动若由邮件深链拉起，launch intent 里带 data

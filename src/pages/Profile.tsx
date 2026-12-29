@@ -27,6 +27,7 @@ import { greeting } from "@/lib/date";
 import { cn } from "@/lib/utils";
 import { checkNameConflict } from "@/lib/friends";
 import { toast } from "@/store/useToastStore";
+import { supabase } from "@/lib/supabase";
 import DeleteAccountSheet from "@/components/DeleteAccountSheet";
 import Avatar, { buildTextAvatar, avatarKind } from "@/components/Avatar";
 import { getCurrentAppIcon, type AppIconType } from "@/lib/iconSwitch";
@@ -49,6 +50,34 @@ export default function Profile() {
   const [nameInput, setNameInput] = useState(name);
   const [showAvatars, setShowAvatars] = useState(false);
   const [committing, setCommitting] = useState(false);
+
+  // 邀请码
+  const [myInvites, setMyInvites] = useState<
+    { code: string; status: string; used_count: number; max_uses: number }[]
+  >([]);
+  const [loadingInvites, setLoadingInvites] = useState(false);
+
+  useEffect(() => {
+    if (!isLoggedIn || !userId) {
+      setMyInvites([]);
+      return;
+    }
+    let alive = true;
+    setLoadingInvites(true);
+    supabase
+      .from("invitation_codes")
+      .select("code, status, used_count, max_uses")
+      .eq("created_by", userId)
+      .order("created_at", { ascending: false })
+      .then(({ data, error }) => {
+        if (!alive) return;
+        if (!error) setMyInvites(data ?? []);
+        setLoadingInvites(false);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [isLoggedIn, userId]);
 
   // 公告
   const isAnnouncementAdmin = useAnnouncementStore((s) => s.isAdmin);
@@ -241,6 +270,52 @@ export default function Profile() {
           )}
         </div>
       </section>
+
+      {/* 邀请好友 */}
+      {isLoggedIn && (
+        <section>
+          <div className="label-eyebrow mb-3">{t("profile.inviteTitle")}</div>
+          <div className="surface space-y-3 rounded-2xl p-4">
+            <p className="text-xs leading-relaxed text-muted">{t("profile.inviteDesc")}</p>
+            {loadingInvites ? (
+              <p className="text-xs text-muted">{t("common.processing")}</p>
+            ) : myInvites.length === 0 ? (
+              <p className="text-xs text-muted">{t("profile.inviteEmpty")}</p>
+            ) : (
+              <div className="space-y-2">
+                {myInvites.map((c) => (
+                  <div
+                    key={c.code}
+                    className="flex items-center gap-2 rounded-lg border border-line bg-ink-800 px-3 py-2"
+                  >
+                    <code className="flex-1 font-mono text-sm tracking-widest text-cream">
+                      {c.code}
+                    </code>
+                    <button
+                      onClick={() => {
+                        navigator.clipboard?.writeText(c.code);
+                        toast(t("profile.inviteCopied"), "success");
+                      }}
+                      className="rounded-md bg-amber/15 px-2.5 py-1 text-xs text-amber-glow transition-colors hover:bg-amber/25"
+                    >
+                      {t("profile.inviteCopy")}
+                    </button>
+                    <button
+                      onClick={() => {
+                        navigator.clipboard?.writeText(t("profile.inviteShareText", c.code));
+                        toast(t("profile.inviteCopied"), "success");
+                      }}
+                      className="rounded-md border border-line px-2.5 py-1 text-xs text-mist transition-colors hover:bg-ink-800"
+                    >
+                      {t("profile.inviteShare")}
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+      )}
 
       {/* 其他设置（一级列表 → 共用 OtherSettingsSheet 二级面板，内部返回列表切换，无第三级跳转） */}
       <section>

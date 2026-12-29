@@ -37,6 +37,7 @@ import {
 import { APP_VERSION, checkUpdate, type VersionInfo } from "@/config/appVersion";
 import { Capacitor } from "@capacitor/core";
 import DonateSheet from "@/components/DonateSheet";
+import UpdateDialog from "@/components/UpdateDialog";
 import { cn, isValidPin, sha256Hex } from "@/lib/utils";
 import { t, useI18nStore, LOCALES, type LocaleCode } from "@/store/useI18nStore";
 
@@ -715,59 +716,6 @@ export function PrivacyToggle({ icon, title, desc, checked, onChange, accent = "
           )}
         />
       </button>
-    </div>
-  );
-}
-
-/** 更新弹窗 */
-function UpdateDialog({
-  info,
-  onClose,
-}: {
-  info: VersionInfo;
-  onClose: () => void;
-}) {
-  return (
-    <div className="fixed inset-0 z-[130] flex items-center justify-center bg-black/60 p-6" onClick={onClose}>
-      <div
-        className="w-full max-w-sm rounded-2xl border border-line bg-ink-900 p-6 shadow-2xl"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="mb-3 flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-amber/15 text-amber-glow">
-            <Download size={20} />
-          </div>
-          <div>
-            <h3 className="text-base font-medium text-cream">{t("settings.about.hasNewVersion")}</h3>
-            <p className="text-xs text-muted">v{info.version}</p>
-          </div>
-        </div>
-        {info.notes && (
-          <div className="mb-4 max-h-40 overflow-y-auto rounded-lg border border-line bg-ink-800/60 p-3 text-xs leading-relaxed text-mist whitespace-pre-wrap">
-            {info.notes}
-          </div>
-        )}
-        <div className="flex gap-3">
-          <button
-            onClick={onClose}
-            className="flex-1 rounded-full border border-line bg-ink-800 py-2.5 text-sm text-mist transition-colors hover:bg-ink-700"
-          >
-            {t("common.cancel")}
-          </button>
-          <button
-            onClick={() => {
-              // APK 环境：用系统浏览器打开，避免 WebView 内部加载 GitHub 下载链接时 404
-              // 浏览器环境：新标签页打开
-              const target = Capacitor.isNativePlatform() ? "_system" : "_blank";
-              window.open(info.apkUrl, target, "noopener,noreferrer");
-            }}
-            className="flex flex-1 items-center justify-center gap-2 rounded-full bg-amber px-4 py-2.5 text-sm text-ink-950 transition-colors hover:bg-amber-glow"
-          >
-            <Download size={15} />
-            {t("settings.about.downloadUpdate", "下载更新")}
-          </button>
-        </div>
-      </div>
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { CalendarRange } from "lucide-react";
 import { useRecordStore } from "@/store/useRecordStore";
 import {
   dailyStats,
@@ -20,11 +21,13 @@ import ScoreRing from "@/components/charts/ScoreRing";
 import BackupBar from "@/components/BackupBar";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import ReminderSettings from "@/components/ReminderSettings";
+import YearSummary from "@/components/YearSummary";
 
 export default function Insights() {
   const records = useRecordStore((s) => s.records);
   const clearAll = useRecordStore((s) => s.clearAll);
   const [confirmClear, setConfirmClear] = useState(false);
+  const [showYear, setShowYear] = useState(false);
 
   const now = useMemo(() => new Date(), []);
   const totals = useMemo(() => totalStats(records), [records]);
@@ -62,6 +65,7 @@ export default function Insights() {
   }
 
   return (
+    <>
     <div className="animate-fadeIn space-y-8">
       <header>
         <p className="label-eyebrow mb-2">{t('insights.title')}</p>
@@ -69,6 +73,20 @@ export default function Insights() {
           {t('insights.seeRhythm').slice(0, 2)}<em className="not-italic text-amber-glow">{t('insights.seeRhythm').slice(2)}</em>
         </h1>
       </header>
+
+      {/* 年度总结入口 */}
+      <button
+        onClick={() => setShowYear(true)}
+        className="group flex w-full items-center justify-between rounded-2xl border border-amber/30 bg-amber/[0.07] p-5 text-left transition-all hover:border-amber/60 hover:bg-amber/[0.12] hover:shadow-glow"
+      >
+        <div>
+          <div className="font-display text-xl text-cream">{t("year.entry")}</div>
+          <div className="text-xs text-muted">{t("year.entryHint", new Date().getFullYear())}</div>
+        </div>
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-amber text-ink-950 shadow-glow transition-transform group-hover:scale-105">
+          <CalendarRange size={20} strokeWidth={2.2} />
+        </span>
+      </button>
 
       {/* 总览 */}
       <section className="grid grid-cols-2 gap-3">
@@ -165,5 +183,9 @@ export default function Insights() {
         onCancel={() => setConfirmClear(false)}
       />
     </div>
+    {showYear && (
+      <YearSummary records={records} onClose={() => setShowYear(false)} />
+    )}
+    </>
   );
 }

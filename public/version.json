@@ -1,5 +1,5 @@
 {
-  "version": "1.2.6",
-  "apkUrl": "https://github.com/sillyrun2luv/LUVSIC/releases/download/v1.2.6/ziweiba.apk",
-  "notes": "v1.2.6 更新（v1.2.5 → v1.2.6）：\n\n🐛 修复\n· 计时中不再同时出现两个悬浮胶囊：原生悬浮窗改为仅在 App 退到后台时显示，回到 App 内自动收起，由应用内悬浮按钮接管"
+  "version": "1.2.7",
+  "apkUrl": "https://github.com/sillyrun2luv/LUVSIC/releases/download/v1.2.7/ziweiba.apk",
+  "notes": "v1.2.7 更新（v1.2.6 → v1.2.7）：\n\n✨ 新增\n· 年度总结加入「这一年写下的话」，回顾当年记录里的感想\n· 更新改为应用内直接下载 APK，实时显示进度条，下载完成后自动调起系统安装\n\n📝 调整\n· 移除年度成就徽章"
 }
